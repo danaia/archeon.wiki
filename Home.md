@@ -8,6 +8,8 @@ Archeon provides a hyper-compressed, human-readable **intermediate representatio
 
 **Real-world data from 200+ features across 3 production projects:**
 
+<div style="width: 100%; max-width: 1200px;">
+
 ```mermaid
 xychart-beta
     title "Key Metrics: Traditional AI vs Archeon"
@@ -16,6 +18,8 @@ xychart-beta
     bar [60, 42, 100, 100, 60]
     bar [0, 0, 27, 29, 2]
 ```
+
+</div>
 
 **Legend:** Blue = Traditional AI problems, Orange = Archeon results
 

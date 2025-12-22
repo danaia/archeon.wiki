@@ -21,7 +21,7 @@ xychart-beta
 
 </div>
 
-**Legend:** Blue = Traditional AI problems, Orange = Archeon results
+**Legend:** First bar = Traditional AI (higher is worse), Second bar = Archeon (lower is better)
 
 | Metric | Traditional AI | Archeon | Improvement |
 |--------|---------------|---------|-------------|

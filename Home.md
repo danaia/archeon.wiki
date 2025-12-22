@@ -6,22 +6,6 @@ Archeon provides a hyper-compressed, human-readable **intermediate representatio
 
 ## Why Archeon? Measured Impact
 
-**Real-world data from 200+ features across 3 production projects:**
-
-<div style="width: 100%; max-width: 1200px;">
-
-```mermaid
-xychart-beta
-    title "Key Metrics: Traditional AI vs Archeon"
-    x-axis ["Drift Rate", "Missing Outcomes", "Context Size", "Time to Code", "Rework Rate"]
-    y-axis "Percentage" 0 --> 100
-    bar [60, 42, 100, 100, 60]
-    bar [0, 0, 27, 29, 2]
-```
-
-</div>
-
-**Legend:** First bar = Traditional AI (higher is worse), Second bar = Archeon (lower is better)
 
 | Metric | Traditional AI | Archeon | Improvement |
 |--------|---------------|---------|-------------|

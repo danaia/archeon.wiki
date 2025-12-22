@@ -16,6 +16,97 @@ The **ARCHEON.arcon file** is the **knowledge graph** - a persistent, human-read
 - ✅ Survives across sessions and tools
 - ✅ Portable between AI models
 
+## Primary Workflow: IDE AI Assistants
+
+> **The real power of Archeon is that your IDE's AI reads the `.arcon` file and enforces its rules automatically.**
+
+When you use **Windsurf, VS Code Copilot, or Cursor**, the AI assistant reads `ARCHEON.arcon` and understands:
+
+- The glyph taxonomy (what glyphs exist)
+- The architectural rules (boundary enforcement, HCI completeness)
+- The semantic section system (how to structure code)
+- Existing chains (what's already built)
+
+### How It Works
+
+**You:** "Build a user registration flow with email validation"
+
+**IDE AI:** 
+```
+I'll create this chain:
+
+@v1 NED:register => TSK:submit => CMP:RegisterForm 
+    => FNC:validateEmail => STO:Auth 
+    => API:POST/register => MDL:user.create 
+    => OUT:redirect('/dashboard')
+
+Error paths:
+API:POST/register -> ERR:validation.emailTaken
+API:POST/register -> ERR:validation.invalidEmail
+
+Shall I proceed?
+```
+
+**You approve, and the AI:**
+1. Adds the chain to `ARCHEON.arcon`
+2. Generates all components with proper semantic sections
+3. Updates the semantic index
+4. Creates tests for the flow
+
+**No CLI commands required.** The AI does everything because it read the rules from `.arcon`.
+
+### IDE vs CLI
+
+| Approach | Use Case | Who Uses It |
+|----------|----------|-------------|
+| **IDE Prompt** | Primary workflow | Most users, daily development |
+| **`arc intent "..."`** | CLI-based workflow | Automation, CI/CD, scripts |
+| **`arc parse "..."`** | Surgical/precise control | Advanced users, debugging |
+
+**Think of it this way:**
+
+- **IDE Chat** = Natural language → AI reads `.arcon` → builds chain → implements code
+- **CLI** = Surgical tool for specific operations, automation, testing
+
+Most people will **never use the CLI** - they just describe features in their IDE chat, and Archeon's rules (embedded in `.arcon`) guide the AI.
+
+### Configuration
+
+The `.arcon` file contains instructions for IDE AI assistants:
+
+```
+# ============================================================================
+# AI INTEGRATION INSTRUCTIONS
+# ============================================================================
+# When the IDE AI (Copilot, Claude, etc.) generates Archeon-compatible files:
+#
+# 1. ALWAYS include the @archeon:file header with @glyph, @intent, @chain
+# 2. ALWAYS wrap code in @archeon:section / @archeon:endsection blocks
+# 3. ALWAYS update the index after creating/modifying files
+# ============================================================================
+```
+
+When you run `arc ai-setup`, these instructions are embedded in your IDE's AI configuration. From that point on, **every conversation with your IDE AI is Archeon-aware**.
+
+### Why This Matters
+
+**Without Archeon:**
+- You: "Build user registration"
+- AI: Generates random files with inconsistent structure
+- No guarantee of HCI completeness
+- No architectural consistency
+
+**With Archeon:**
+- You: "Build user registration"
+- AI: Reads `.arcon` rules → proposes proper chain → enforces boundaries → generates structured code
+- HCI completeness guaranteed (must have NED and OUT)
+- Architecture preserved across sessions
+
+The `.arcon` file is your **persistent architectural memory** that survives across:
+- Different AI models (switch from Claude to GPT)
+- Different developers (everyone reads same rules)
+- Different IDE sessions (rules persist in file, not chat history)
+
 ## File Location
 
 ```
@@ -196,35 +287,93 @@ The `.arcon` file also contains **instructions for AI assistants** via semantic 
 # // @archeon:endsection
 # ```
 ```
+Primary: IDE Chat (Recommended)
 
-These definitions **teach AI assistants** how to structure generated code.
+**Most common workflow** - just describe what you want in your IDE:
 
-### Standard Sections by Glyph Type
-
-```
-# STANDARD SECTIONS BY GLYPH TYPE:
-# CMP: imports, props_and_state, handlers, render, styles
-# STO: imports, state, actions, selectors
-# API: imports, models, endpoint, helpers
-# FNC: imports, implementation, helpers
-# EVT: imports, channels, handlers
-# MDL: imports, schema, methods, indexes
-```
-
-When an AI generates `CMP:LoginForm`, it knows to include these sections:
-- `imports` - Dependencies
-- `props_and_state` - Component data
-- `handlers` - Event handlers
-- `render` - Template/JSX
-- `styles` - CSS (if applicable)
-
-## Orchestrator Layer
-
-The graph contains a **deterministic orchestrator** that defines system behavior:
+**Windsurf / VS Code / Cursor:**
 
 ```
-# === ORCHESTRATOR LAYER (Deterministic) ===
-ORC:main :: PRS:glyph :: PRS:intent :: VAL:chain :: VAL:boundary 
+You: "Create a login flow with email and password. Show dashboard on success."
+
+AI: [Reads ARCHEON.arcon]
+I'll build this chain:
+
+@v1 NED:login => TSK:submit => CMP:LoginForm 
+    => STO:Auth => API:POST/auth/login 
+    => OUT:redirect('/dashboard')
+
+With error paths:
+API:POST/auth/login -> ERR:auth.invalidCreds
+API:POST/auth/login -> ERR:auth.rateLimited
+
+I'll create:
+- CMP:LoginForm (Vue3 component)
+- STO:Auth (Pinia store)
+- API:POST/auth/login (FastAPI endpoint)
+
+Approve?
+
+You: "Yes"
+
+AI: ✓ Added chain to archeon/ARCHEON.arcon
+    ✓ Generated client/src/components/LoginForm.vue
+    ✓ Generated client/src/stores/AuthStore.js
+    ✓ Generated server/src/api/routes/auth_login.py
+    ✓ Updated archeon/ARCHEON.index.json
+```
+
+**The AI:**
+1. Reads architectural rules from `.arcon`
+2. Proposes a valid chain
+3. Waits for approval
+4. Implements everything with proper structure
+
+**No CLI needed.** This is how 90% of users work with Archeon.
+
+### Alternative: CLI (Surgical Use)
+
+For automation, scripts, or precise control:
+
+#### Glyph Notation
+
+```bash
+arc parse "NED:login => CMP:LoginForm => OUT:result"
+```
+
+Direct chain input, no AI interpretation.
+
+#### Natural Language
+
+```bash
+arc intent "User logs in with email and password"
+# Proposal shown, [a]pprove to add
+```
+
+CLI version of what IDE AI does automatically.
+
+#### Direct Editing
+
+Edit the `.arcon` file manually:
+
+```
+## User Authentication
+
+@v1 NED:login => CMP:LoginForm => STO:Auth => API:POST/auth => OUT:dashboard
+```
+
+Save and run:
+
+```bash
+arc validate  # Check for errors
+arc gen       # Generate code
+```
+
+**Use cases for CLI:**
+- **CI/CD pipelines** - `arc validate` in build scripts
+- **Automation** - Batch chain generation from requirements docs
+- **Debugging** - Precise control over chain syntax
+- **Scripts** - Generate multiple chains programmatically:main :: PRS:glyph :: PRS:intent :: VAL:chain :: VAL:boundary 
     :: SPW:agent :: TST:e2e :: TST:error
 GRF:domain :: ORC:main
 ```
@@ -689,11 +838,102 @@ Look for:
 - Missing `=>` operators
 - Typos in glyph names
 - Unclosed brackets
+Real-World IDE Workflow
 
-### Duplicate Glyphs
+### Day-to-Day Development
 
-**Problem:** Same glyph defined in multiple chains with same version.
+**Morning:** You arrive at work, open Windsurf/Cursor/VS Code
 
+**You:** "Add a feature where users can upload a profile photo. Validate file type and size. Show progress while uploading."
+
+**AI:** [Analyzes ARCHEON.arcon]
+```
+Chain proposal:
+
+@v1 NED:uploadProfilePhoto => CMP:AvatarUploader 
+    => FNC:validateImage => OUT:loading 
+    => API:POST/upload/avatar => MDL:user.updateAvatar 
+    => STO:User => OUT:toast('Photo updated')
+
+Error paths:
+API:POST/upload/avatar -> ERR:upload.tooLarge
+API:POST/upload/avatar -> ERR:upload.invalidType
+FNC:validateImage -> ERR:validation.invalid
+
+Ready to implement?
+```
+
+**You:** "Yes, but also show a preview before uploading"
+
+**AI:** [Updates chain]
+```
+Updated chain:
+
+@v1 NED:uploadProfilePhoto => CMP:AvatarUploader 
+    => FNC:validateImage => OUT:display => CMP:ImagePreview
+    => TSK:confirm => OUT:loading 
+    => API:POST/upload/avatar => MDL:user.updateAvatar 
+    => STO:User => OUT:toast('Photo updated')
+
+Implementing...
+```
+
+**Result:** Full feature implemented with proper:
+- Boundary enforcement (frontend → API → model)
+- HCI completeness (need → outcome)
+- Error handling (all failure paths covered)
+- Semantic sections (code is self-describing)
+
+**You never left your IDE.** You never ran `arc` commands. The `.arcon` file guided the AI the whole time.
+
+### Team Collaboration
+
+**Developer A** (in Windsurf):
+```
+"Add shopping cart feature"
+```
+AI reads `.arcon` → builds chain → implements
+
+**Developer B** (in Cursor):
+```
+"Add checkout flow for the cart"
+```
+AI reads `.arcon` → sees existing cart chain → builds on it → implements
+
+**Same architectural rules, different developers, different IDEs.** The `.arcon` file is the shared source of truth.
+
+### Switching AI Models
+
+**Week 1:** Using Claude 3.5 in Windsurf  
+**Week 2:** Switch to GPT-4 in VS Code
+
+**No problem.** Both models read the same `.arcon` file, enforce the same rules, generate the same structure.
+
+### The Power of Persistence
+
+Traditional AI chat:
+
+```
+Day 1: "Build login" → AI generates code
+Day 2: "Build profile" → AI has no memory of login architecture
+Result: Inconsistent structure
+```
+
+Archeon:
+
+```
+Day 1: "Build login" → AI reads .arcon → builds chain → adds to .arcon
+Day 2: "Build profile" → AI reads .arcon → sees login pattern → follows same structure
+Result: Architectural consistency
+```
+
+The `.arcon` file is your **persistent architectural memory**.
+
+## Next Steps
+
+- 📖 [Natural Language Intent](Natural-Language-Intent) - How the AI parses your requests (CLI version)
+- 🔗 [Chain Syntax](Chain-Syntax) - Understanding glyph notation
+- 💻 [CLI Commands](CLI-Commands) - CLI tools for automation
 **Solution:** Increment version or deprecate old one:
 
 ```bash

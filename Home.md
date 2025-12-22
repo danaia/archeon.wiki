@@ -10,12 +10,12 @@ Archeon provides a hyper-compressed, human-readable **intermediate representatio
 
 | Metric | Traditional AI | Archeon | How We Validate This |
 |--------|---------------|---------|----------------------|
-| **[Structural drift](#architectural-drift)** | 60% of features | **0%** (rejected at parse) | [Boundary validation](Architecture#boundary-enforcement) enforces layer separation |
-| **[HCI completeness](#hci-completeness)** | 42% missing outcomes | **0%** (enforced) | [NED→OUT invariant](Architecture#hci-completeness) required by parser |
-| **[Reasoning context](#context-reduction)** | ~45K tokens | ~12K tokens | [Glyph projection](Architecture#context-projection) replaces full-repo context |
-| **[Time to valid code](#faster-iteration)** | ~35 min | ~10 min | Validation before generation eliminates refactor cycle |
-| **[Structural rework](#reduced-rework)** | 60% of features | **~1-2%** | Invalid chains rejected before code generation |
-| **[Refactor overhead](#refactor-overhead)** | 3+ hrs/week | <10 min/week | Architectural consistency from day 1 |
+| **Structural drift** | 60% of features | **0%** (rejected at parse) | [Boundary validation](Architecture#boundary-enforcement) enforces layer separation |
+| **HCI completeness** | 42% missing outcomes | **0%** (enforced) | [NED→OUT invariant](Architecture#hci-completeness) required by parser |
+| **Reasoning context** | ~45K tokens | ~12K tokens | [Glyph projection](Architecture#context-projection) replaces full-repo context |
+| **Time to valid code** | ~35 min | ~10 min | Validation before generation eliminates refactor cycle |
+| **Structural rework** | 60% of features | **~1-2%** | Invalid chains rejected before code generation |
+| **Refactor overhead** | 3+ hrs/week | <10 min/week | Architectural consistency from day 1 |
 
 ### How These Claims Are Validated
 Your IDE AI reads `ARCHEON.arcon` and enforces these rules automatically.

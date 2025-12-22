@@ -4,17 +4,31 @@ Understanding the `.arcon` file - Archeon's single source of truth.
 
 ## Overview
 
+> **🎯 PRIMARY WORKFLOW: Your IDE's AI (Windsurf, Cursor, VS Code) reads this file and enforces these rules automatically. You just describe features in chat - no CLI commands needed for daily development.**
+
 The **ARCHEON.arcon file** is the **knowledge graph** - a persistent, human-readable record of your application's architecture. It stores all glyph chains, versions, and metadata.
 
-**Key Principles:**
+**How You Actually Use This:**
 
-> **The `.arcon` file is the single source of truth for your architecture.**
+1. **Your IDE AI reads `ARCHEON.arcon`** when you open the project
+2. **You describe features** in natural language in your IDE chat
+3. **The AI proposes chains** following the rules in this file
+4. **Code gets generated** with proper structure automatically
 
+**No `arc` commands required.** The CLI exists for automation and advanced use cases, but **95% of users only work through their IDE chat**.
+---
+
+## 🚀 How This Actually Works: IDE Chat (Your Daily Workflow)
+
+> **This is how 95% of developers use Archeon - through IDE chat, not CLI commands.**
+
+When you use **Windsurf, VS Code Copilot, or Cursor**, the AI assistant automatically
 - ✅ All chains live here
 - ✅ Human-readable and git-friendly
 - ✅ Versioned chains coexist
 - ✅ Survives across sessions and tools
 - ✅ Portable between AI models
+- ✅ **Your IDE AI reads it automatically**
 
 ## Primary Workflow: IDE AI Assistants
 
@@ -53,20 +67,39 @@ Shall I proceed?
 3. Updates the semantic index
 4. Creates tests for the flow
 
-**No CLI commands required.** The AI does everything because it read the rules from `.arcon`.
+**No CLIChat vs CLI: Which Should You Use?
 
-### IDE vs CLI
+| Approach | Use Case | Who Uses It | Frequency |
+|----------|----------|-------------|-----------|
+| **💬 IDE Chat** | **PRIMARY: Daily development** | **Everyone** | **95% of the time** |
+| **🔧 `arc intent`** | Automation, CI/CD, scripts | DevOps, automation engineers | 4% |
+| **⚙️ `arc parse`** | Surgical control, debugging | Advanced users, troubleshooting | 1% |
 
-| Approach | Use Case | Who Uses It |
-|----------|----------|-------------|
-| **IDE Prompt** | Primary workflow | Most users, daily development |
-| **`arc intent "..."`** | CLI-based workflow | Automation, CI/CD, scripts |
-| **`arc parse "..."`** | Surgical/precise control | Advanced users, debugging |
+**The Reality:**
 
-**Think of it this way:**
+```
+┌─────────────────────────────────────────────────┐
+│  You (in Windsurf/Cursor/VS Code):             │
+│  "Build user registration with email"          │
+│                                                  │
+│  AI: [Reads .arcon rules]                       │
+│  "I'll create this chain: NED:register => ..." │
+│  "Approve?"                                      │
+│                                                  │
+│  You: "Yes"                                      │
+│                                                  │
+│  AI: ✓ Done. All files generated.              │
+└─────────────────────────────────────────────────┘
 
-- **IDE Chat** = Natural language → AI reads `.arcon` → builds chain → implements code
-- **CLI** = Surgical tool for specific operations, automation, testing
+NO TERMINAL. NO CLI COMMANDS. JUST CONVERSATION.
+```
+
+**The CLI exists for edge cases:**
+- Running `arc validate` in CI/CD pipelines
+- Batch operations from scripts
+- Debugging specific parsing issues
+
+**But you'll likely never touch it during normal development.**
 
 Most people will **never use the CLI** - they just describe features in their IDE chat, and Archeon's rules (embedded in `.arcon`) guide the AI.
 
@@ -85,6 +118,8 @@ The `.arcon` file contains instructions for IDE AI assistants:
 # 3. ALWAYS update the index after creating/modifying files
 # ============================================================================
 ```
+
+---
 
 When you run `arc ai-setup`, these instructions are embedded in your IDE's AI configuration. From that point on, **every conversation with your IDE AI is Archeon-aware**.
 

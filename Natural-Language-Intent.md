@@ -4,7 +4,30 @@ Using plain English to generate architecture chains.
 
 ## Overview
 
-The **Natural Language Intent Parser** converts plain English descriptions into proposed glyph chains. This is the primary way to use Archeon — you describe **what you want** in natural language, and the system proposes **how to build it** in glyph notation.
+> **🎯 PRIMARY METHOD: You describe features in your IDE chat (Windsurf, Cursor, VS Code). The AI reads `ARCHEON.arcon`, proposes chains, and implements everything. No commands to memorize.**
+
+The **Natural Language Intent Parser** converts plain English descriptions into proposed glyph chains. This happens **automatically in your IDE** when you chat with your AI assistant.
+
+**How It Actually Works:**
+
+```
+You (in IDE): "User needs to login with email and password"
+         ↓
+IDE AI reads ARCHEON.arcon rules
+         ↓
+Proposes: NED:login => CMP:LoginForm => STO:Auth => API:POST/auth => OUT:dashboard
+         ↓
+You: "Looks good"
+         ↓
+AI: Adds chain to .arcon + generates all code
+```
+
+**Two Ways to Use This:**
+
+1. **💬 IDE Chat (95% of users)** - Just describe features, AI handles everything
+2. **🔧 CLI `arc intent` (5% - automation)** - For scripts, CI/CD, batch operations
+
+**This guide covers both, but most people only use #1.**
 
 **Key Philosophy:**
 
@@ -12,7 +35,115 @@ The **Natural Language Intent Parser** converts plain English descriptions into 
 
 This keeps you in control while letting you work in natural language. The AI can't hallucinate — it can only compose within the glyph taxonomy.
 
-## Quick Start
+---
+
+## 🚀 IDE Chat: Your Daily Workflow
+
+> **This is how you'll actually use Archeon - through natural conversation in your IDE.**
+
+### In Windsurf, Cursor, or VS Code
+
+Open your IDE, start chatting with the AI assistant:
+
+**Example 1: Simple Feature**
+
+```
+You: "User wants to register with email and password, then see their dashboard"
+
+AI: I'll create this Archeon chain:
+**Use cases for CLI:**
+- **Automation**: Process requirements docs in build scripts
+- **CI/CD**: Validate proposed chains in pipelines
+- **Batch operations**: Generate multiple chains from specs
+- **Debugging**: Test intent parsing edge cases
+
+**For daily development, use your IDE chat instead.**
+
+---
+
+## How the Intent Parser Works
+
+Regardless of whether you use IDE chat or CLI, the same parsing engine runs underneath.ister => MDL:user.create => OUT:redirect('/dashboard')
+
+Confidence: HIGH
+Reasoning:
+  • Found need: register
+  • Found task: submit  
+  • Detected form component
+  • Found outcome: dashboard redirect
+
+Suggested error paths:
+  → API:POST/register -> ERR:validation.emailTaken
+  → API:POST/register -> ERR:validation.invalidEmail
+
+Shall I proceed?
+
+You: Yes
+
+AI: ✓ Added chain to archeon/ARCHEON.arcon
+    ✓ Generated CMP:RegisterForm → client/src/components/RegisterForm.vue
+    ✓ Generated STO:Auth → client/src/stores/AuthStore.js
+    ✓ Generated API:POST/register → server/src/api/routes/register.py
+    ✓ Generated MDL:user → server/src/models/user.py
+    ✓ Updated semantic index
+    
+    Done! Registration flow is ready.
+```
+
+**Example 2: Iterative Refinement**
+
+```
+You: "Add profile editing"
+
+AI: Proposed chain:
+
+@v1 NED:editProfile => CMP:ProfileForm => OUT:result
+
+Confidence: MEDIUM - no API or storage detected
+
+You: "Save to database through API"
+
+AI: Updated chain:
+
+@v1 NED:editProfile => CMP:ProfileForm 
+    => API:PUT/profile => MDL:user.update => OUT:toast('Profile saved')
+
+Better?
+
+You: "Also add image upload for avatar"
+
+AI: Final chain:
+
+@v1 NED:editProfile => V:ProfilePage @ CMP:ProfileForm, CMP:AvatarUpload
+    => TSK:submit => API:PUT/profile => MDL:user.update 
+    => OUT:toast('Profile saved')
+
+Plus upload chain:
+@v1 NED:uploadAvatar => CMP:AvatarUpload => FNC:validateImage
+    => API:POST/upload/avatar => OUT:display
+
+Implementing now...
+```
+
+**No `arc` commands. Just conversation.** The AI knows the rules because it read `ARCHEON.arcon`.
+
+### Why IDE Chat Works Better
+
+| Traditional AI Chat | Archeon + IDE |
+|---------------------|---------------|
+| "Build login" → random structure | "Build login" → follows `.arcon` rules |
+| Forgets architecture next session | Rules persist in `.arcon` file |
+| Hallucinations common | Constrained to glyph taxonomy |
+| Inconsistent across devs | Everyone follows same `.arcon` |
+| No approval step | AI proposes, you approve |
+
+---
+
+## 🔧 CLI Alternative: `arc intent` (For Automation)
+
+> **Most developers never use this - it's for scripts, CI/CD, and batch operations.**
+
+If you need to work from the command line instead of IDE chat:
 
 ### Basic Command
 
@@ -419,7 +550,72 @@ $ arc i "add auth store and API endpoint to login chain"
 Extension keywords:
 
 | Keyword | Action | Example |
-|---------|--------|---------|
+|---For IDE Chat (Recommended)
+
+**Be Specific**
+
+❌ **Too vague:**
+```
+You: "user does stuff"
+```
+
+✅ **Specific:**
+```
+You: "user logs in with email and password, then sees dashboard"
+```
+
+**Include Outcomes**
+
+❌ **No outcome:**
+```
+You: "user fills login form"
+```
+
+✅ **With outcome:**
+```
+You: "user fills login form and submits, then redirects to dashboard"
+```
+
+**Use Domain Language**
+
+❌ **Generic:**
+```
+You: "user clicks thing"
+```
+
+✅ **Domain-specific:**
+```
+You: "user selects product and adds to cart"
+```
+
+**Start with Needs**
+
+❌ **Implementation-first:**
+```
+You: "create a form component"
+```
+
+✅ **Need-first:**
+```
+You: "user needs to register with email and password"
+```
+
+**Describe Complete User Journeys**
+
+✅ **Complete flow:**
+```
+You: "user searches for product, views results, clicks product to see details, adds to cart"
+```
+
+AI generates:
+```
+NED:search => TSK:submit => CMP:SearchForm 
+    => OUT:display => CMP:ProductGrid 
+    => TSK:click => V:ProductDetailPage 
+    => TSK:click => STO:Cart => OUT:toast('Added to cart')
+```
+
+### For CLI Users----|---------|
 | store, state, persist | Add `STO:` glyph | "add auth store" |
 | api, endpoint, backend | Add `API:` glyph | "add API endpoint" |
 | database, model, db | Add `MDL:` glyph | "save to database" |
@@ -601,9 +797,42 @@ arc gen
 
 ## Troubleshooting
 
-### Low Confidence Proposals
+### In IDE Chat
 
-**Problem:** Parser only detects 1-2 glyphs.
+**Problem:** AI proposes wrong chain structure.
+
+**Solution:** Provide more detail in your description:
+
+```
+Instead of:  "login"
+Try:         "user logs in with email and password form, then sees dashboard"
+```
+
+**Problem:** AI missed a component you need.
+
+**Solution:** Just tell it:
+
+```
+You: "Also add a loading spinner while authenticating"
+
+AI: Updated chain with OUT:loading state
+```
+
+**Problem:** Want to use custom component name.
+
+**Solution:** Be explicit:
+
+```
+You: "Use ProfileEditor instead of ProfileForm"
+
+AI: Updated: CMP:ProfileEditor
+```
+
+### CLI Troubleshooting
+
+**Low Confidence Proposals**
+
+Parser only detects 1-2 glyphs.
 
 **Solution:** Add more detail:
 
@@ -615,9 +844,9 @@ arc i "login"
 arc i "user logs in with email and password form, then sees dashboard"
 ```
 
-### No Proposals Generated
+**No Proposals Generated**
 
-**Problem:** Parser didn't recognize any keywords.
+Parser didn't recognize any keywords.
 
 **Solution:** Use explicit glyph notation:
 
@@ -625,9 +854,9 @@ arc i "user logs in with email and password form, then sees dashboard"
 arc parse "NED:customFlow => CMP:CustomComponent => OUT:result"
 ```
 
-### Wrong Component Names
+**Wrong Component Names**
 
-**Problem:** Parser generated `CMP:UserForm` but you want `CMP:ProfileForm`.
+Parser generated `CMP:UserForm` but you want `CMP:ProfileForm`.
 
 **Solution:** Use [e]dit action:
 
@@ -636,16 +865,30 @@ Action [a/e/r/s]: e
 > change UserForm to ProfileForm
 ```
 
-Or use glyph notation:
+---
 
-```bash
-Action [a/e/r/s]: e
-> CMP:ProfileForm
+## The Reality: You'll Mostly Use Your IDE
+
+**95% of your Archeon usage looks like this:**
+
 ```
+Open Windsurf/Cursor/VS Code
+→ Chat with AI: "Build X feature"  
+→ AI: "Here's the chain, approve?"
+→ You: "Yes"
+→ Done
+```
+
+**The other 5%:**
+- Running `arc validate` in CI/CD
+- Batch processing requirements docs
+- Debugging specific edge cases
+
+**That's it.** No complex CLI syntax to memorize. Just natural conversation with your IDE's AI, guided by the rules in `ARCHEON.arcon`.
 
 ## Next Steps
 
-- 📖 [Knowledge Graph](Knowledge-Graph) - Understand the `.arcon` file structure
+- 📖 [Knowledge Graph](Knowledge-Graph) - How `.arcon` guides your IDE AI
 - 🔤 [Glyph Reference](Glyph-Reference) - Learn all glyph types
 - 🔗 [Chain Syntax](Chain-Syntax) - Master chain composition
-- 💻 [CLI Commands](CLI-Commands) - Full command reference
+- 💻 [CLI Commands](CLI-Commands) - CLI reference (for automation)

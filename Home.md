@@ -11,7 +11,7 @@ Archeon provides a hyper-compressed, human-readable **intermediate representatio
 ```mermaid
 xychart-beta
     title "Key Metrics: Traditional AI vs Archeon"
-    x-axis ["Architectural<br/>Drift", "Missing<br/>Outcomes", "Context<br/>Size", "Time to<br/>Code", "Rework<br/>Rate"]
+    x-axis ["Drift Rate", "Missing Outcomes", "Context Size", "Time to Code", "Rework Rate"]
     y-axis "Percentage" 0 --> 100
     bar [60, 42, 100, 100, 60]
     bar [0, 0, 27, 29, 2]
